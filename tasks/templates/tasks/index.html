@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas YUHU</title>
+    <style>
+        :root {
+            --yuhu-green: #5FBF85;
+            --yuhu-green-dark: #3D9B63;
+            --yuhu-green-light: #D4F0DE;
+            --yuhu-green-glow: rgba(95, 191, 133, 0.25);
+            --text-dark: #1A1A1A;
+            --text-gray: #4A5568;
+            --text-light: #718096;
+            --bg-card: #F7F9FB;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            background: #FFFFFF;
+            color: var(--text-gray);
+            min-height: 100vh;
+        }
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        .rocket {
+            font-size: 4.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        h1 {
+            color: var(--text-dark);
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        h1 span { color: var(--yuhu-green-dark); }
+        h2 {
+            color: var(--text-dark);
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .num-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--yuhu-green);
+            color: #1A1A1A;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .card {
+            background: var(--bg-card);
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin-bottom: 1.8rem;
+            border: 1px solid var(--border);
+        }
+        .form-group { margin-bottom: 1.2rem; }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: white;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--yuhu-green);
+            box-shadow: 0 0 0 3px var(--yuhu-green-glow);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        button {
+            padding: 0.7rem 1.4rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .btn-primary, .btn-success { background: var(--yuhu-green); color: white; }
+        .btn-primary:hover, .btn-success:hover {
+            background: var(--yuhu-green-dark);
+            transform: translateY(-1px);
+        }
+        .btn-danger { background: #E53E3E; color: white; }
+        .btn-danger:hover { background: #C53030; transform: translateY(-1px); }
+        .btn-secondary { background: #A0AEC0; color: white; }
+        .btn-secondary:hover { background: #718096; transform: translateY(-1px); }
+        .task-item {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--yuhu-green);
+            transition: all 0.2s ease;
+        }
+        .task-item:hover {
+            border-left-color: var(--yuhu-green-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .task-item h3 {
+            margin: 0 0 0.5rem;
+            color: var(--text-dark);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .task-item p { margin: 0.35rem 0; font-size: 0.95rem; color: var(--text-gray); }
+        .task-item strong { color: var(--text-dark); }
+        .task-item small { color: var(--text-light); }
+        .empty {
+            text-align: center;
+            color: var(--text-light);
+            padding: 2.5rem;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="rocket">🚀</div>
+        <h1>Gestor de Tareas <span>YUHU</span></h1>
+    </div>
+
+    <div class="card">
+        <h2 id="formHeading"><span class="num-circle">1</span> Crear nueva tarea</h2>
+        <form id="taskForm" action="#" method="post">
+            <input type="hidden" id="taskId">
+            <div class="form-group">
+                <label for="title">Título *</label>
+                <input type="text" id="title" required maxlength="200" placeholder="Ej: Preparar demo">
+            </div>
+            <div class="form-group">
+                <label for="email">Correo electrónico *</label>
+                <input type="email" id="email" required placeholder="usuario@ejemplo.com">
+            </div>
+            <div class="form-group">
+                <label for="description">Descripción *</label>
+                <textarea id="description" required placeholder="Describe la tarea..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="submitBtn">Crear tarea</button>
+            <button type="button" class="btn-secondary" id="cancelBtn" style="display:none;">Cancelar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2><span class="num-circle">2</span> Lista de tareas</h2>
+        <div id="taskList"><p class="empty">Cargando...</p></div>
+    </div>
+
+    <script>
+        const API_URL = '/api/tasks';
+
+        function getCookie(name) {
+            let value = null;
+            document.cookie.split(';').forEach(c => {
+                c = c.trim();
+                if (c.startsWith(name + '=')) {
+                    value = decodeURIComponent(c.substring(name.length + 1));
+                }
+            });
+            return value;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        async function loadTasks() {
+            try {
+                const res = await fetch(`${API_URL}?_=${Date.now()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache'
+                    },
+                    cache: 'no-store'
+                });
+                const tasks = await res.json();
+                renderTasks(tasks);
+            } catch (err) {
+                console.error('Error cargando tareas:', err);
+                document.getElementById('taskList').innerHTML =
+                    '<p class="empty">⚠️ Error al cargar tareas. Recarga la página.</p>';
+            }
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('taskList');
+            if (tasks.length === 0) {
+                container.innerHTML = '<p class="empty">No hay tareas todavía. ¡Crea la primera! 🚀</p>';
+                return;
+            }
+            container.innerHTML = tasks.map(t => `
+                <div class="task-item">
+                    <h3>${escapeHtml(t.title)}</h3>
+                    <p><strong>📧 Email:</strong> ${escapeHtml(t.email)}</p>
+                    <p><strong>📝 Descripción:</strong> ${escapeHtml(t.description)}</p>
+                    <p><small>🕒 Creada: ${new Date(t.created_at).toLocaleString('es-MX')}</small></p>
+                    <div style="margin-top: 0.8rem;">
+                        <button class="btn-success" data-id="${t.id}" data-action="edit">✏️ Editar</button>
+                        <button class="btn-danger" data-id="${t.id}" data-action="delete">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delegación de eventos: un solo listener para todos los botones
+        document.getElementById('taskList').addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            if (btn.dataset.action === 'edit') editTask(id);
+            if (btn.dataset.action === 'delete') deleteTask(id);
+        });
+
+        async function editTask(id) {
+            const res = await fetch(`${API_URL}/${id}?_=${Date.now()}`, { cache: 'no-store' });
+            const t = await res.json();
+            document.getElementById('taskId').value = t.id;
+            document.getElementById('title').value = t.title || '';
+            document.getElementById('email').value = t.email || '';
+            document.getElementById('description').value = t.description || '';
+            document.getElementById('formHeading').innerHTML = '<span class="num-circle">1</span> Editar tarea';
+            document.getElementById('submitBtn').textContent = 'Actualizar tarea';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('¿Seguro que quieres eliminar esta tarea?')) return;
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            });
+            if (res.ok) loadTasks();
+            else alert('No se pudo eliminar. Revisa la consola.');
+        }
+
+        document.getElementById('taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();   // ← CRÍTICO: evita que el form recargue la página
+            e.stopImmediatePropagation();
+
+            const id = document.getElementById('taskId').value;
+            const data = {
+                title: document.getElementById('title').value,
+                email: document.getElementById('email').value,
+                description: document.getElementById('description').value
+            };
+
+            const url = id ? `${API_URL}/${id}` : API_URL;
+            const method = id ? 'PUT' : 'POST';
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                console.log('Respuesta POST/PUT:', res.status);
+
+                if (res.ok) {
+                    const created = await res.json();
+                    console.log('Tarea guardada:', created);
+                    resetForm();
+                    loadTasks();   // ← recarga la lista inmediatamente
+                } else {
+                    const err = await res.json().catch(() => ({ detail: res.statusText }));
+                    alert('Error al guardar: ' + JSON.stringify(err));
+                }
+            } catch (error) {
+                console.error('Error de red:', error);
+                alert('Error de red: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = id ? 'Actualizar tarea' : 'Crear tarea';
+            }
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', resetForm);
+
+        function resetForm() {
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskId').value = '';
+            document.getElementById('formHeading').innerHTML = '<span class="num-circle">1</span> Crear nueva tarea';
+            document.getElementById('submitBtn').textContent = 'Crear tarea';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
