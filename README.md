@@ -51,3 +51,15 @@ Aplicación web full-stack desarrollada como parte del **reto técnico de Yuhu M
 ```bash
 git clone https://github.com/marioquiroz/yuhu_tasks.git
 cd yuhu_tasks
+
+## 🤝 Autor
+
+** Ing. Mario Quiroz Moreno**  
+📧 mario.quiroz.tics@gmail.com  
+💼 Especialista en TI | Análisis de datos | Salesforce | Analista de Experiencia del Cliente YUHU 
+🔗 [GitHub](https://github.com/Psylab1990) | [LinkedIn](https://linkedin.com/in/mario-quiroz-8b1702229)
+
+---
+
+> 🚀 Proyecto desarrollado como parte del **reto técnico de Yuhu Marketplace** · Diciembre 2026  
+> Construido con ❤️ por Mario Quiroz Moreno
