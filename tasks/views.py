@@ -5,7 +5,7 @@ from rest_framework import status
 
 from .models import Task
 from .serializers import TaskSerializer
-from .tasks import send_task_notification
+from .tasks import send_task_notification, send_task_deletion_notification
 
 
 @api_view(['GET', 'POST'])
@@ -56,6 +56,14 @@ def api_task_detail(request, pk):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     elif request.method == 'DELETE':
+        # Guardar datos ANTES de eliminar (porque después ya no existen)
+        task_title = task.title
+        task_email = task.email
+
+        # Disparar notificación asíncrona de eliminación (BONUS)
+        send_task_deletion_notification.delay(task_title, task_email)
+
+        # Ahora sí, eliminar la tarea
         task.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
